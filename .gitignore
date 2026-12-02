@@ -1,0 +1,15 @@
+﻿# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+
+# Generated artifacts & processed data
+artifacts/
+data/processed/
+
+# Jupyter
+.ipynb_checkpoints/

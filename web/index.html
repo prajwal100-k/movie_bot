@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111418" />
+    <title>Movie Plot Bot</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111418'/%3E%3Ccircle cx='11' cy='12' r='4' fill='%2300e054'/%3E%3Ccircle cx='21' cy='12' r='4' fill='%23ff8000'/%3E%3Ccircle cx='16' cy='21' r='4' fill='%2340bcf4'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/posters.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#message">Skip to search</a>
+
+    <div class="app">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Movie Plot Bot home">
+          <span class="brand__mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span class="brand__text">
+            <strong>Movie Plot Bot</strong>
+            <span class="brand__tagline">Find films by plot, mood, or era</span>
+          </span>
+        </a>
+        <div class="header-actions">
+          <button
+            type="button"
+            id="filters-button"
+            class="button button--ghost"
+            aria-expanded="false"
+            aria-controls="filters-sheet"
+          >
+            Filters
+            <span id="filters-count" class="button__badge" hidden>0</span>
+          </button>
+          <button type="button" id="help-button" class="button button--ghost">
+            Help
+          </button>
+          <button type="button" id="new-chat" class="button button--ghost">
+            New search
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <div class="layout layout--show-chat">
+          <main
+            id="chat-panel"
+            class="panel chat-panel"
+            aria-label="Conversation"
+          >
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+            <div class="chat-suggestions">
+              <h2 class="eyebrow">Try a query</h2>
+              <div
+                id="suggestions"
+                class="suggestions"
+                aria-label="Example queries"
+              >
+                <button
+                  type="button"
+                  class="chip"
+                  data-query="horror movies from the 80s about ghosts"
+                >
+                  horror from the 80s about ghosts
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-query="sci-fi movies after 2010 about time travel"
+                >
+                  sci-fi after 2010 about time travel
+                </button>
+                <button
+                  type="button"
+                  class="chip"
+                  data-query="starring Tom Hanks directed by Steven Spielberg"
+                >
+                  Tom Hanks / Spielberg
+                </button>
+              </div>
+            </div>
+          </main>
+
+          <section
+            id="results-panel"
+            class="panel results-panel"
+            aria-label="Results"
+          >
+            <header class="results-header">
+              <div class="results-header__text">
+                <h2 class="eyebrow">Results</h2>
+                <p
+                  id="results-summary"
+                  class="results-summary"
+                  aria-live="polite"
+                >
+                  Ask a question to see films.
+                </p>
+              </div>
+              <span id="results-badge" class="results-badge">0</span>
+            </header>
+
+            <div id="active-filters" class="active-filters">
+              <div id="state-pills" class="pills" aria-live="polite"></div>
+              <button type="button" id="clear-filters" class="link-button">
+                Clear
+              </button>
+            </div>
+
+            <div id="results-empty" class="results-empty">
+              <div class="poster-stack" aria-hidden="true">
+                <span class="poster-stack__item poster-stack__item--back"></span>
+                <span class="poster-stack__item poster-stack__item--mid"></span>
+                <span class="poster-stack__item poster-stack__item--front"></span>
+              </div>
+              <h3>Find your next watch</h3>
+              <p>
+                Describe a plot, a mood, a decade, or a person. The bot searches
+                the movie-plot corpus and lays the matches out like a shelf.
+              </p>
+              <p class="results-empty__hint">
+                Try “horror from the 80s about ghosts”.
+              </p>
+            </div>
+
+            <div id="results-grid" class="results-grid"></div>
+          </section>
+        </div>
+
+        <nav class="pane-tabs" role="tablist" aria-label="Switch view">
+          <button
+            type="button"
+            id="tab-chat"
+            class="pane-tab is-active"
+            data-pane="chat"
+            role="tab"
+            aria-selected="true"
+            aria-controls="chat-panel"
+            tabindex="0"
+          >
+            Chat
+          </button>
+          <button
+            type="button"
+            id="tab-results"
+            class="pane-tab"
+            data-pane="results"
+            role="tab"
+            aria-selected="false"
+            aria-controls="results-panel"
+            tabindex="-1"
+          >
+            Results <span id="results-count" class="pane-tab__count">0</span>
+          </button>
+        </nav>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <label class="sr-only" for="message">Message</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ask about plots, genres, years, people..."
+            required
+          ></textarea>
+          <button type="submit" id="send" class="button button--primary">
+            Send
+          </button>
+        </form>
+      </div>
+
+      <footer class="footer">
+        <span id="dataset-meta"
+          >Local TF-IDF retrieval. No LLM, no account, no tracking.</span
+        >
+        <span class="footer__hint">
+          <kbd>Enter</kbd> to send &middot; <kbd>Shift</kbd>+<kbd>Enter</kbd>
+          for a new line
+        </span>
+      </footer>
+    </div>
+
+    <dialog
+      id="filters-sheet"
+      class="sheet"
+      aria-labelledby="filters-title"
+    >
+      <form id="filters-form" class="sheet__panel">
+        <header class="sheet__header">
+          <div>
+            <h2 id="filters-title" class="sheet__title">Filters</h2>
+            <p class="sheet__subtitle">
+              Narrow the search. These stay on until you clear them.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="filters-close"
+            class="icon-button"
+            aria-label="Close filters"
+          >
+            &times;
+          </button>
+        </header>
+
+        <div class="sheet__body">
+          <fieldset class="field">
+            <legend class="field__label">Genre</legend>
+            <select id="filter-genre" class="input">
+              <option value="">Any genre</option>
+              <option value="action">Action</option>
+              <option value="adventure">Adventure</option>
+              <option value="animation">Animation</option>
+              <option value="biography">Biography</option>
+              <option value="comedy">Comedy</option>
+              <option value="crime">Crime</option>
+              <option value="documentary">Documentary</option>
+              <option value="drama">Drama</option>
+              <option value="family">Family</option>
+              <option value="fantasy">Fantasy</option>
+              <option value="film noir">Film noir</option>
+              <option value="history">History</option>
+              <option value="horror">Horror</option>
+              <option value="kung fu">Kung fu</option>
+              <option value="martial arts">Martial arts</option>
+              <option value="musical">Musical</option>
+              <option value="mystery">Mystery</option>
+              <option value="romance">Romance</option>
+              <option value="sci-fi">Sci-fi</option>
+              <option value="spy">Spy</option>
+              <option value="sports">Sports</option>
+              <option value="supernatural">Supernatural</option>
+              <option value="suspense">Suspense</option>
+              <option value="thriller">Thriller</option>
+              <option value="war">War</option>
+              <option value="western">Western</option>
+            </select>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">Year</legend>
+            <label class="field__row">
+              <span class="field__hint">Mode</span>
+              <select id="filter-year-mode" class="input">
+                <option value="any">Any year</option>
+                <option value="exact">Exact year</option>
+                <option value="range">Year range</option>
+              </select>
+            </label>
+            <label class="field__row" id="filter-year-exact-row" hidden>
+              <span class="field__hint">Year</span>
+              <input
+                id="filter-year-exact"
+                class="input"
+                type="number"
+                inputmode="numeric"
+                min="1900"
+                max="2100"
+                placeholder="1994"
+              />
+            </label>
+            <div class="field__pair" id="filter-year-range-row" hidden>
+              <label class="field__row">
+                <span class="field__hint">From</span>
+                <input
+                  id="filter-year-from"
+                  class="input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1900"
+                  max="2100"
+                  placeholder="1980"
+                />
+              </label>
+              <label class="field__row">
+                <span class="field__hint">To</span>
+                <input
+                  id="filter-year-to"
+                  class="input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1900"
+                  max="2100"
+                  placeholder="1989"
+                />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">Origin</legend>
+            <select id="filter-origin" class="input">
+              <option value="">Any origin</option>
+              <option value="american">American</option>
+              <option value="british">British</option>
+              <option value="bollywood">Bollywood</option>
+              <option value="south korean">South Korean</option>
+              <option value="japanese">Japanese</option>
+              <option value="chinese">Chinese</option>
+              <option value="hong kong">Hong Kong</option>
+              <option value="tamil">Tamil</option>
+              <option value="telugu">Telugu</option>
+              <option value="malayalam">Malayalam</option>
+              <option value="kannada">Kannada</option>
+              <option value="marathi">Marathi</option>
+              <option value="punjabi">Punjabi</option>
+              <option value="bengali">Bengali</option>
+              <option value="canadian">Canadian</option>
+              <option value="australian">Australian</option>
+              <option value="russian">Russian</option>
+              <option value="turkish">Turkish</option>
+            </select>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field__label">Results per query</legend>
+            <label class="field__row">
+              <span class="field__hint">Show up to</span>
+              <input
+                id="filter-top"
+                class="input"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="50"
+                value="10"
+              />
+            </label>
+          </fieldset>
+
+          <p class="sheet__note">
+            Tip: you can still use commands like <code>/genre horror</code> or
+            <code>/year 1990 1999</code> in the chat.
+          </p>
+        </div>
+
+        <footer class="sheet__footer">
+          <button
+            type="button"
+            id="filters-reset"
+            class="button button--ghost"
+          >
+            Reset
+          </button>
+          <div class="sheet__actions">
+            <button type="button" id="filters-cancel" class="button">
+              Cancel
+            </button>
+            <button type="submit" class="button button--primary">
+              Apply filters
+            </button>
+          </div>
+        </footer>
+      </form>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
